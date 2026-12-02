@@ -6,9 +6,6 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Marshaller;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
@@ -25,6 +22,10 @@ import org.springframework.stereotype.Service;
 
 import com.kerneldc.flightlogserver.aircraftmaintenance.bean.ComponentAndHistoryVS;
 import com.kerneldc.flightlogserver.exception.ApplicationException;
+
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Marshaller;
 
 
 @Service
@@ -75,10 +76,11 @@ public class PdfComponentReportService {
 			Fop fop = fopFactory.newFop(MimeConstants.MIME_PDF, foUserAgent, pdfByteArrayOutputStream);
 
 			// Setup XSLT
-			TransformerFactory factory = TransformerFactory.newInstance();
+			TransformerFactory transformerFactory = TransformerFactory.newInstance();
 			//factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+			transformerFactory.setFeature("jdk.xml.enableExtensionFunctions", true); // Added for Java 25
 			
-			Transformer transformer = factory.newTransformer(new StreamSource(Thread.currentThread()
+			Transformer transformer = transformerFactory.newTransformer(new StreamSource(Thread.currentThread()
 					.getContextClassLoader().getResourceAsStream(xsltFile)));
 
 			// Set the value of a <param> in the stylesheet

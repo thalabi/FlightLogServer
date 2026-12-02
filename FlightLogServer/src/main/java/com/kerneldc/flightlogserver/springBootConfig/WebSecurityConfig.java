@@ -43,7 +43,8 @@ public class WebSecurityConfig {
 	public static final String WRITE_TABLE_SUFFIX = " write";
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, /* CorsConfigurationSource corsConfigurationSource, */ KeycloakJwtRolesConverter keycloakJwtRolesConverter) throws Exception {
+	public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, KeycloakJwtRolesConverter keycloakJwtRolesConverter)
+			throws Exception {
 
 		DelegatingJwtGrantedAuthoritiesConverter authoritiesConverter =
 				// Using the delegating converter multiple converters can be combined
@@ -57,25 +58,14 @@ public class WebSecurityConfig {
 		httpSecurity.oauth2ResourceServer((oauth2) -> oauth2.jwt((jwt) -> jwt
 		.jwtAuthenticationConverter(jwtConv -> new JwtAuthenticationToken(jwtConv, authoritiesConverter.convert(jwtConv), keycloakJwtRolesConverter.getUsername(jwtConv)))));
 
-		//return httpSecurity.authorizeRequests(authorizeRequests -> authorizeRequests.anyRequest().permitAll())
-				// .authorizeRequests(authorizeRequests ->
-				// authorizeRequests.anyRequest().authenticated())
-				// .authorizeRequests(authorizeRequests ->
-				// authorizeRequests.anyRequest().hasRole("kerneldc-realm-user-role"))
-				// .authorizeRequests(authorizeRequests ->
-				// authorizeRequests.anyRequest().hasRole("SCOPE_PROFILE"))
-
-//		httpSecurity.authorizeRequests()
-//		.mvcMatchers("/sandboxController/noBearerTokenPing", "/actuator/*").permitAll()
-//		.mvcMatchers("/protected/sandboxController/getUserInfo").hasRole("realm_sso-app-user-role")
-//		//.mvcMatchers("/noBearerTokenPing").hasRole("realm_sso2-app-admin-role")
-//		;
 		if (disableSecurity) {
 			LOGGER.warn("*** appliction security is currently disabled ***");
 			LOGGER.warn("*** to enable set application.security.disableSecurity to false ***");
 			httpSecurity.authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests.anyRequest().permitAll());
 			// to allow h2 console to display using frames
-			httpSecurity.headers().frameOptions().sameOrigin();
+			httpSecurity.headers(headers -> headers
+	            .frameOptions(frameOptions -> frameOptions.sameOrigin())
+	        );
 		} else {
 			
 			defineHttpAuthorizedRequests(httpSecurity);
@@ -97,18 +87,12 @@ public class WebSecurityConfig {
 
 	private void defineHttpAuthorizedRequests(HttpSecurity httpSecurity) throws Exception {
 		httpSecurity.authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
-				// spring security 5.6
 				.requestMatchers("/appInfoController/getBuildInfo", "/appInfoController/*", "/pingController/*").permitAll()
 				.requestMatchers("/protected/securityController/getUserInfo", "/protected/externalAirportController/*").authenticated()
 				.requestMatchers(HttpMethod.GET, "/protected/simpleController/findAll").hasAuthority(AUTHORITY_PREFIX + "pilot" + READ_TABLE_SUFFIX)
 				);
 		httpSecurity.authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
-				.requestMatchers("/actuator/*").hasRole("ACTUATOR")).httpBasic();
-				// spring security 6.1
-				//.requestMatchers("/appInfoController/*", "/pingController/*", "/actuator/*").permitAll()
-				//.requestMatchers("/protected/securityController/getUserInfo").authenticated()
-		//.antMatchers(HttpMethod.GET, "/protected/genericEntityController/findAll?tableName=flight_log_totals_v**")
-		//.antMatchers(HttpMethod.GET, "/protected/genericEntityController/findAll*/**")				
+				.requestMatchers("/actuator/*").hasRole("ACTUATOR")).httpBasic(Customizer.withDefaults());
 
 		for (EntityEnum entityEnum : EntityEnum.values()) {
 			var entityName = entityEnum.getEntityName();
@@ -117,11 +101,13 @@ public class WebSecurityConfig {
 			LOGGER.info("entityName: [{}], tableName: [{}], tableAuthorityPrefix: [{}]", entityName, tableName, tableAuthorityPrefix);
 			httpSecurity.authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
 					
-//					.regexMatchers(HttpMethod.GET, "/protected/genericEntityController/findAll\\?tableName="+tableName+".*")
-					.requestMatchers(HttpMethod.GET, "/protected/genericEntityController/findAll\\?tableName="+tableName+".*")
-						.hasAuthority(AUTHORITY_PREFIX+tableName+READ_TABLE_SUFFIX)
-//					.regexMatchers(HttpMethod.GET, "/protected/genericEntityController/countAll\\?tableName="+tableName)
-					.requestMatchers(HttpMethod.GET, "/protected/genericEntityController/countAll\\?tableName="+tableName)
+					.requestMatchers(request -> HttpMethod.GET.toString().equals(request.getMethod()) &&
+							"/protected/genericEntityController/findAll".equals(request.getRequestURI()) &&
+							tableName.equals(request.getParameter("tableName")))
+							.hasAuthority(AUTHORITY_PREFIX+tableName+READ_TABLE_SUFFIX)
+					.requestMatchers(request -> HttpMethod.GET.toString().equals(request.getMethod()) &&
+							"/protected/genericEntityController/countAll".equals(request.getRequestURI()) &&
+							tableName.equals(request.getParameter("tableName")))
 						.hasAuthority(AUTHORITY_PREFIX+tableName+READ_TABLE_SUFFIX)
 
 					
@@ -158,7 +144,7 @@ public class WebSecurityConfig {
 		httpSecurity.authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
 				.requestMatchers(HttpMethod.POST, "/protected/flightLogPendingController/addFlightLogPending").hasAuthority(AUTHORITY_PREFIX + "flight_log_pending write"));
 
-		httpSecurity.authorizeHttpRequests().anyRequest().denyAll();
+		httpSecurity.authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests.anyRequest().denyAll());
 	}
 
 	@Bean
