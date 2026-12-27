@@ -14,6 +14,7 @@ import com.kerneldc.flightlogserver.aircraftmaintenance.service.AircrafDetailsSe
 import com.kerneldc.flightlogserver.aircraftmaintenance.service.UpcomingDueComponentService;
 import com.kerneldc.flightlogserver.aircraftmaintenance.service.AircrafDetailsService.Tsn;
 import com.kerneldc.flightlogserver.exception.ApplicationException;
+import com.kerneldc.flightlogserver.util.EmailService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,11 +32,19 @@ public class UpcomingDueComponentController {
 	private final AircrafDetailsService aircrafDetailsService;
 
 	private final UpcomingDueComponentService upcomingDueComponentService;
+	private final EmailService emailService;
 
 	@GetMapping(value = "/getAirtime")
 	public ResponseEntity<Tsn> getAirtime() throws ApplicationException {
 		var tsn = aircrafDetailsService.getAircraftTsn("C-GQGD");
 		return ResponseEntity.ok(tsn);
+	}
+
+	public record EmailResponse(String email) {}
+
+	@GetMapping(value = "/getUpcomingDueComponentsEmail")
+	public ResponseEntity<EmailResponse> getUpcomingDueComponentsEmail() {
+	    return ResponseEntity.ok(new EmailResponse(emailService.getUpcomingDueComponentsEmail()));
 	}
 
 	@GetMapping(value = "/emailUpcomingDueComponents")

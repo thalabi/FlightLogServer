@@ -104,6 +104,10 @@ public class EmailService {
 			LOGGER.error("Failed to send failure email.", e);
 		}
 	}
+	
+	public String getUpcomingDueComponentsEmail() {
+		return upcomingDueComponentsNotificationTo;
+	}
 
 	private String processUpcomingDueComponentsTemplate(List<Component> upcominDueComponents, Date dateDue, Float hoursDue) throws IOException, TemplateException {
 		Map<String, Object> templateModelMap = new HashMap<>();
