@@ -20,6 +20,13 @@
 	  </#if>
   will be due by ${dateDue?date} or by ${hoursDue} hours:</h3>
   
+  <#if currentAirtime??>
+    <p style="margin: 0; color: #555555;">
+      Current airtime: <b>${currentAirtime?string("0.#")} hrs</b> (as of ${.now?date})
+    </p>
+  </#if>  
+  
+  
   <table style="margin-top: 1rem;" cellspacing="10">
   <tr>
     <th>Component name/desc</th>
