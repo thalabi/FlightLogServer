@@ -21,6 +21,8 @@ import freemarker.template.Configuration;
 import freemarker.template.TemplateException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -49,15 +51,15 @@ public class EmailService {
 	private static final String RERMOTE_API_FAILURE_SUBJECT = "Remote API Failure";
 	private static final String FAILURE_SUBJECT = "Failure";
 	
-	public void emailUpcomingDueComponentsNotification(List<Component> upcominDueComponents, Date dateDue, Float hoursDue) throws ApplicationException {
+	public void emailUpcomingDueComponentsNotification(@NotBlank @Email String emailAddress, float currentAirtime, List<Component> upcominDueComponents, Date dateDue, Float hoursDue, float presentAirtime) throws ApplicationException {
 		LOGGER.info("Sending upcoming due components notification email");
 		var mimeMessage = javaMailSender.createMimeMessage();
 		var mimeMessageHelper = new MimeMessageHelper(mimeMessage, StandardCharsets.UTF_8.name());
 		try {
 			mimeMessageHelper.setFrom(upcomingDueComponentsNotificationFrom);
-			mimeMessageHelper.setTo(InternetAddress.parse(upcomingDueComponentsNotificationTo));
+			mimeMessageHelper.setTo(InternetAddress.parse(emailAddress));
 			mimeMessageHelper.setSubject(UPCOMING_DUE_COMPONENTS_NOTIFICATION_SUBJECT);
-			mimeMessageHelper.setText(processUpcomingDueComponentsTemplate(upcominDueComponents, dateDue, hoursDue), true);
+			mimeMessageHelper.setText(processUpcomingDueComponentsTemplate(upcominDueComponents, dateDue, hoursDue, presentAirtime), true);
 			javaMailSender.send(mimeMessage);
 			LOGGER.info("Sent upcoming due components notification email to: {}", upcomingDueComponentsNotificationTo);
 		} catch (MessagingException | IOException | TemplateException e) {
@@ -109,11 +111,12 @@ public class EmailService {
 		return upcomingDueComponentsNotificationTo;
 	}
 
-	private String processUpcomingDueComponentsTemplate(List<Component> upcominDueComponents, Date dateDue, Float hoursDue) throws IOException, TemplateException {
+	private String processUpcomingDueComponentsTemplate(List<Component> upcominDueComponents, Date dateDue, Float hoursDue, float currentAirtime) throws IOException, TemplateException {
 		Map<String, Object> templateModelMap = new HashMap<>();
 		templateModelMap.put("upcominDueComponents", upcominDueComponents);
 		templateModelMap.put("dateDue", dateDue);
 		templateModelMap.put("hoursDue", hoursDue);
+		templateModelMap.put("currentAirtime", currentAirtime);
 
 		return FreeMarkerTemplateUtils.processTemplateIntoString(freeMarkerConfiguration.getTemplate(UPCOMING_DUE_COMPONENTS_NOTIFICATION_TEMPLATE), templateModelMap);
 	}

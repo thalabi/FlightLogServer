@@ -44,7 +44,7 @@ public class ScheduledTasks {
 			return;
 		}
 		
-		var airtime= tsn.value();
+		var airtime = tsn.value();
 		if (tsn.valueStateEnum().equals(TsnValueStateEnum.MISSING)) {
 			var description = "TSN is missing, can't produce Upcoming Due Components report";
 			LOGGER.error(description);
@@ -54,7 +54,7 @@ public class ScheduledTasks {
 		
 		var toDueDate = Date.from(ZonedDateTime.now(ZoneId.systemDefault()).plusMonths(MONTHS_TO_ADD).toInstant());
 		var toHrsDue = airtime + HRS_TO_ADD;
-		upcomingDueComponentService.checkUpcomingDueComponentsNotification(toDueDate, toHrsDue);
+		upcomingDueComponentService.checkUpcomingDueComponentsNotification(emailService.getUpcomingDueComponentsEmail(), toDueDate, toHrsDue, airtime);
 	}
 
 }

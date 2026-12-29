@@ -10,6 +10,8 @@ import com.kerneldc.flightlogserver.aircraftmaintenance.repository.ComponentRepo
 import com.kerneldc.flightlogserver.exception.ApplicationException;
 import com.kerneldc.flightlogserver.util.EmailService;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,7 +23,7 @@ public class UpcomingDueComponentService {
 	private final EmailService emailService;
 	private final ComponentRepository componentRepository;
 	
-	public Boolean checkUpcomingDueComponentsNotification(Date dateDue, Float hoursDue) {
+	public Boolean checkUpcomingDueComponentsNotification(@NotBlank @Email String emailAddress, Date dateDue, Float hoursDue, Float currentAirtime) {
 		try {
 			LOGGER.info("Checking for upcoming due components.");
 			var upcomingDueComponents = componentRepository.findByDateDueLessThanOrHoursDueLessThanOrderByDateDueDescHoursDueDesc(dateDue, hoursDue);
@@ -33,7 +35,7 @@ public class UpcomingDueComponentService {
 				LOGGER.info("No due components found.");
 				return false;
 			}
-			emailService.emailUpcomingDueComponentsNotification(upcomingDueComponents, dateDue,  hoursDue);
+			emailService.emailUpcomingDueComponentsNotification(emailAddress, currentAirtime, upcomingDueComponents, dateDue,  hoursDue, currentAirtime);
 			return true;
 		} catch (ApplicationException applicationException) {
 			LOGGER.error("checkUpcomingDueComponentsNotification failed", applicationException);

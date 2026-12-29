@@ -11,12 +11,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.kerneldc.flightlogserver.aircraftmaintenance.service.AircrafDetailsService;
-import com.kerneldc.flightlogserver.aircraftmaintenance.service.UpcomingDueComponentService;
 import com.kerneldc.flightlogserver.aircraftmaintenance.service.AircrafDetailsService.Tsn;
+import com.kerneldc.flightlogserver.aircraftmaintenance.service.UpcomingDueComponentService;
 import com.kerneldc.flightlogserver.exception.ApplicationException;
 import com.kerneldc.flightlogserver.util.EmailService;
 
-import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -47,18 +49,19 @@ public class UpcomingDueComponentController {
 	    return ResponseEntity.ok(new EmailResponse(emailService.getUpcomingDueComponentsEmail()));
 	}
 
-	@GetMapping(value = "/emailUpcomingDueComponents")
+	@GetMapping("/emailUpcomingDueComponents")
 	public ResponseEntity<Boolean> emailUpcomingDueComponents(
-			@RequestParam(value = "dueDate") @DateTimeFormat(iso = ISO.DATE_TIME) @Valid Date toDueDate,
-			@RequestParam(value = "hrsDue") @Valid Float toHrsDue,
-			@RequestParam(value = "emailAddress") @Valid String emailAddress
+	        @RequestParam("dueDate") @DateTimeFormat(iso = ISO.DATE_TIME) Date toDueDate,
+	        @RequestParam("hrsDue") Float toHrsDue,
+	        @RequestParam("emailAddress") @NotBlank @Email String emailAddress,
+	        @RequestParam("currentAirtime") @Positive Float currentAirtime
 			) throws ApplicationException {
-
+		
 		LOGGER.info(LOG_BEGIN);
 		
-		LOGGER.info("toDueDate [{}], toHrsDue [{}], emailAddress [{}]", toDueDate, toHrsDue, emailAddress);
+		LOGGER.info("toDueDate [{}], toHrsDue [{}], emailAddress [{}], currentAirtime [{}]", toDueDate, toHrsDue, emailAddress, currentAirtime);
 		
-		upcomingDueComponentService.checkUpcomingDueComponentsNotification(toDueDate, toHrsDue);
+		upcomingDueComponentService.checkUpcomingDueComponentsNotification(emailAddress, toDueDate, toHrsDue, currentAirtime);
 		
 		LOGGER.info(LOG_END);
 		
