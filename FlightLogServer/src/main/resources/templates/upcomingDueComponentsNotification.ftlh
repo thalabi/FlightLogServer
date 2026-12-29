@@ -47,21 +47,24 @@
   
   <table style="margin-top: 1rem;" cellspacing="10">
   <tr>
-    <th>Component name</th>
-    <th>Component desc</th>
+    <th>Component name/desc</th>
     <th>Date performed</th>
     <th>Date due</th>
     <th>Hours performed</th>
     <th>Hours due</th>
   </tr>
   <#list upcominDueComponents as upcominDueComponent>
-	  <tr>
-	    <td>${upcominDueComponent.name}</td>
-	    <td>${upcominDueComponent.description!}</td>
+	  <tr valign="top">
+	    <td>
+	    	${upcominDueComponent.name}
+			<#if upcominDueComponent.description?has_content>
+    			<br/><span style="color: #666666; font-size: 0.9em;">${upcominDueComponent.description}</span>
+  			</#if>
+  		</td>
 	    <td>${(upcominDueComponent.datePerformed?date)!}</td>
 	    <td>${(upcominDueComponent.dateDue?date)!}</td>
-	    <td>${upcominDueComponent.hoursDue!}</td>
 	    <td>${upcominDueComponent.hoursPerformed!}</td>
+	    <td>${upcominDueComponent.hoursDue!}</td>
 	  </tr>
   </#list>
   </table>
